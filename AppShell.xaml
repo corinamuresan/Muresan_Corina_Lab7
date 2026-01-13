@@ -3,17 +3,20 @@
     x:Class="MuresanCorinaLab7.AppShell"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    xmlns:local="clr-namespace:MuresanCorinaLab7"
-    Shell.FlyoutBehavior="Disabled">
+    xmlns:local="clr-namespace:MuresanCorinaLab7">
 
     <TabBar>
-        <ShellContent
-            Title="Shopping Lists"
-            ContentTemplate="{DataTemplate local:MainPage}" />
 
         <ShellContent
-            Title="About"
-            ContentTemplate="{DataTemplate local:AboutPage}" />
+        Title="Liste"
+        Route="liste"
+        ContentTemplate="{DataTemplate local:ListEntryPage}" />
+
+        <ShellContent
+        Title="Adaugă"
+        Route="adauga"
+        ContentTemplate="{DataTemplate local:ListPage}" />
+
     </TabBar>
 
 </Shell>

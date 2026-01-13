@@ -1,10 +1,10 @@
-﻿namespace MuresanCorinaLab7
+﻿namespace MuresanCorinaLab7;
+
+public partial class AppShell : Shell
 {
-    public partial class AppShell : Shell
+    public AppShell()
     {
-        public AppShell()
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
+        Routing.RegisterRoute("listpage", typeof(ListPage));
     }
 }
