@@ -8,80 +8,157 @@ namespace MuresanCorinaLab7.Data
     public class ShoppingListDatabase
     {
         readonly SQLiteAsyncConnection _database;
+        bool _initialized;
 
         public ShoppingListDatabase(string dbPath)
         {
             _database = new SQLiteAsyncConnection(dbPath);
-            _database.CreateTableAsync<ShopList>().Wait();
-            _database.CreateTableAsync<Product>().Wait();
-            _database.CreateTableAsync<ListProduct>().Wait();
         }
 
-        public Task<List<ShopList>> GetShopListsAsync()
+        // ✅ Inițializare DB (se execută o singură dată)
+        async Task Init()
         {
-            return _database.Table<ShopList>().ToListAsync();
+            if (_initialized)
+                return;
+
+            await _database.CreateTableAsync<ShopList>();
+            await _database.CreateTableAsync<Product>();
+            await _database.CreateTableAsync<ListProduct>();
+            await _database.CreateTableAsync<Shop>();
+
+            _initialized = true;
         }
 
-        public Task<ShopList> GetShopListAsync(int id)
+        // -------------------------
+        // SHOPLIST
+        // -------------------------
+
+        public async Task<List<ShopList>> GetShopListsAsync()
         {
-            return _database.Table<ShopList>()
+            await Init();
+            return await _database.Table<ShopList>().ToListAsync();
+        }
+
+        public async Task<ShopList> GetShopListAsync(int id)
+        {
+            await Init();
+            return await _database.Table<ShopList>()
                 .Where(i => i.ID == id)
                 .FirstOrDefaultAsync();
         }
 
-        public Task<int> SaveShopListAsync(ShopList slist)
+        public async Task<int> SaveShopListAsync(ShopList slist)
         {
+            await Init();
+
             if (slist.ID != 0)
-                return _database.UpdateAsync(slist);
+                return await _database.UpdateAsync(slist);
             else
-                return _database.InsertAsync(slist);
+                return await _database.InsertAsync(slist);
         }
 
-        public Task<int> DeleteShopListAsync(ShopList slist)
+        public async Task<int> DeleteShopListAsync(ShopList slist)
         {
-            return _database.DeleteAsync(slist);
+            await Init();
+            return await _database.DeleteAsync(slist);
         }
-        public Task<int> SaveProductAsync(Product product)
+
+        // -------------------------
+        // PRODUCT
+        // -------------------------
+
+        public async Task<List<Product>> GetProductsAsync()
         {
+            await Init();
+            return await _database.Table<Product>().ToListAsync();
+        }
+
+        public async Task<int> SaveProductAsync(Product product)
+        {
+            await Init();
+
             if (product.ID != 0)
-                return _database.UpdateAsync(product);
+                return await _database.UpdateAsync(product);
             else
-                return _database.InsertAsync(product);
+                return await _database.InsertAsync(product);
         }
 
-        public Task<int> DeleteProductAsync(Product product)
+        public async Task<int> DeleteProductAsync(Product product)
         {
-            return _database.DeleteAsync(product);
+            await Init();
+            return await _database.DeleteAsync(product);
         }
 
-        public Task<List<Product>> GetProductsAsync()
-        {
-            return _database.Table<Product>().ToListAsync();
-        }
+        // -------------------------
+        // LISTPRODUCT (legătura între listă și produse)
+        // -------------------------
 
-        public Task<int> SaveListProductAsync(ListProduct listp)
+        public async Task<int> SaveListProductAsync(ListProduct listp)
         {
+            await Init();
+
             if (listp.ID != 0)
-                return _database.UpdateAsync(listp);
+                return await _database.UpdateAsync(listp);
             else
-                return _database.InsertAsync(listp);
+                return await _database.InsertAsync(listp);
         }
 
-        public Task<List<Product>> GetListProductsAsync(int shoplistid)
+        public async Task<List<Product>> GetListProductsAsync(int shoplistid)
         {
-            return _database.QueryAsync<Product>(
+            await Init();
+            return await _database.QueryAsync<Product>(
                 "select P.ID, P.Description from Product P " +
                 "inner join ListProduct LP on P.ID = LP.ProductID " +
                 "where LP.ShopListID = ?",
                 shoplistid);
         }
 
-        public Task<int> DeleteListProductAsync(int shopListId, int productId)
+        public async Task<int> DeleteListProductAsync(int shopListId, int productId)
         {
-            return _database.ExecuteAsync(
+            await Init();
+            return await _database.ExecuteAsync(
                 "delete from ListProduct where ShopListID = ? and ProductID = ?",
                 shopListId, productId);
         }
 
+        // -------------------------
+        // SHOP
+        // -------------------------
+
+        public async Task<List<Shop>> GetShopsAsync()
+        {
+            await Init();
+            return await _database.Table<Shop>().ToListAsync();
+        }
+
+        public async Task<int> SaveShopAsync(Shop shop)
+        {
+            await Init();
+
+            if (shop.ID != 0)
+                return await _database.UpdateAsync(shop);
+            else
+                return await _database.InsertAsync(shop);
+        }
+
+        public async Task<int> DeleteShopAsync(Shop shop)
+        {
+            await Init();
+            return await _database.DeleteAsync(shop);
+        }
+
+        // -------------------------
+        // SHOPLIST + SHOP NAME (pentru afișare în pagina cu liste)
+        // -------------------------
+
+        public async Task<List<ShopListDisplay>> GetShopListsWithShopAsync()
+        {
+            await Init();
+            return await _database.QueryAsync<ShopListDisplay>(
+                "SELECT SL.ID, SL.Description, S.ShopName as ShopName " +
+                "FROM ShopList SL " +
+                "LEFT JOIN Shop S ON SL.ShopID = S.ID"
+            );
+        }
     }
 }

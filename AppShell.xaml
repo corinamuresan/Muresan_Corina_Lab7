@@ -17,6 +17,8 @@
         Route="adauga"
         ContentTemplate="{DataTemplate local:ListPage}" />
 
+        <ShellContent Title="My Shops"
+              ContentTemplate="{DataTemplate local:ShopEntryPage}" />
     </TabBar>
 
 </Shell>

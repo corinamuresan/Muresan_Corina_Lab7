@@ -15,7 +15,7 @@
         <ListView.ItemTemplate>
             <DataTemplate>
                 <TextCell Text="{Binding Description}"
-                          Detail="{Binding Date}" />
+                          Detail="{Binding ShopName}" />
             </DataTemplate>
         </ListView.ItemTemplate>
     </ListView>

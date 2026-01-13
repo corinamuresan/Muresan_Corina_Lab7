@@ -1,4 +1,5 @@
 ﻿using MuresanCorinaLab7.Models;
+using System.Linq;
 
 namespace MuresanCorinaLab7;
 
@@ -21,6 +22,9 @@ public partial class ListPage : ContentPage
     protected override async void OnAppearing()
     {
         base.OnAppearing();
+        var shops = await App.Database.GetShopsAsync();
+        ShopPicker.ItemsSource = shops;
+        ShopPicker.ItemDisplayBinding = new Binding("ShopDetails");
 
         if (ItemId != 0)
         {
@@ -33,6 +37,11 @@ public partial class ListPage : ContentPage
                 descriptionEditor.Text = _item.Description;
 
                 listView.ItemsSource = await App.Database.GetListProductsAsync(_item.ID);
+
+                if (_item.ShopID != 0)
+                {
+                    ShopPicker.SelectedItem = shops.FirstOrDefault(s => s.ID == _item.ShopID);
+                }
             }
         }
         else
@@ -47,14 +56,23 @@ public partial class ListPage : ContentPage
     {
         _item.Description = descriptionEditor.Text;
 
+        _item.Date = DateTime.UtcNow;
+
+        var selectedShop = ShopPicker.SelectedItem as Shop;
+        if (selectedShop != null)
+        {
+            _item.ShopID = selectedShop.ID;
+        }
+        else
+        {
+            await DisplayAlert("Info", "Alege un magazin din listă (Picker) înainte de Save.", "OK");
+            return;
+        }
+
         await App.Database.SaveShopListAsync(_item);
 
-        ItemId = _item.ID;
-
-        listView.ItemsSource = await App.Database.GetListProductsAsync(_item.ID);
-
+        await Navigation.PopAsync();
     }
-
     async void OnDeleteButtonClicked(object sender, EventArgs e)
     {
         if (_item.ID != 0)

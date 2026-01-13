@@ -5,6 +5,8 @@ public partial class AppShell : Shell
     public AppShell()
     {
         InitializeComponent();
-        Routing.RegisterRoute("listpage", typeof(ListPage));
+
+        Routing.RegisterRoute(nameof(ListPage), typeof(ListPage));
+        Routing.RegisterRoute(nameof(ListEntryPage), typeof(ListEntryPage));
     }
 }

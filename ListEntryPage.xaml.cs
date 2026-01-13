@@ -14,7 +14,10 @@ public partial class ListEntryPage : ContentPage
     {
         base.OnAppearing();
 
-        var items = await App.Database.GetShopListsAsync();
+        // lăsăm UI-ul să se afișeze înainte de DB
+        await Task.Delay(500);
+
+        var items = await App.Database.GetShopListsWithShopAsync();
         listView.ItemsSource = items;
     }
 
@@ -43,12 +46,12 @@ public partial class ListEntryPage : ContentPage
         if (e.SelectedItem == null)
             return;
 
-        var selected = (ShopList)e.SelectedItem;
+        var item = e.SelectedItem as ShopListDisplay;
+        if (item == null)
+            return;
 
-        // mergem la pagina de edit cu id-ul item-ului selectat
-        await Shell.Current.GoToAsync($"listpage?id={selected.ID}");
+        await Shell.Current.GoToAsync($"{nameof(ListPage)}?id={item.ID}");
 
-        // ca să nu rămână portocaliu și să poți selecta iar după
-        listView.SelectedItem = null;
+        ((ListView)sender).SelectedItem = null;
     }
 }
